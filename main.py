@@ -148,7 +148,6 @@ async def teste(ctx):
             "sine=frequency=440:duration=5",
             before_options="-f lavfi",
             options="-vn",
-            codec="libopus",
             bitrate=96,
         )
         logger.info("Iniciando teste Opus: voice_connected=%s source_opus=%s", voice.is_connected(), source.is_opus())
