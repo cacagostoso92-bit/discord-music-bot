@@ -127,6 +127,33 @@ async def skip(ctx):
         await ctx.send("Nenhuma previa esta tocando.")
 
 
+
+@bot.command(name="teste")
+async def teste(ctx):
+    """Toca um tom sintetizado de 3 segundos para diagnosticar a saida de voz."""
+    if not ctx.author.voice or not ctx.author.voice.channel:
+        await ctx.send("Entre em um canal de voz primeiro.")
+        return
+    try:
+        voice = ctx.voice_client
+        channel = ctx.author.voice.channel
+        if voice is None:
+            voice = await channel.connect(timeout=20, reconnect=True)
+        elif voice.channel != channel:
+            await voice.move_to(channel)
+        if voice.is_playing() or voice.is_paused():
+            voice.stop()
+        source = discord.FFmpegPCMAudio(
+            "sine=frequency=440:duration=3",
+            before_options="-f lavfi",
+            options="-vn -af volume=3",
+        )
+        voice.play(source, after=lambda error: logger.error("Falha no teste de audio: %s", error) if error else logger.info("Teste de audio finalizado"))
+        await ctx.send("🔊 Teste de audio: tom de 3 segundos. Se nao ouvir, confira o volume do bot e as permissoes de voz no Discord.")
+    except Exception as exc:
+        logger.exception("Falha no teste de voz")
+        await ctx.send(f"Falha no teste de voz: {type(exc).__name__}. Confira os logs do Render.")
+
 @bot.command(name="ajuda")
 async def ajuda(ctx):
     await ctx.send("Comandos: .play <nome ou link de faixa Deezer> (previa de ate 30s), .stop, .skip, .ajuda")
