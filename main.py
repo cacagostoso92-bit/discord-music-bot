@@ -157,6 +157,28 @@ async def teste(ctx):
         logger.exception("Falha no teste de voz")
         await ctx.send(f"Falha no teste de voz: {type(exc).__name__}. Confira os logs do Render.")
 
+
+@bot.command(name="vozstatus")
+async def vozstatus(ctx):
+    """Mostra permissoes e estado de voz para diagnosticar audio mudo."""
+    member = ctx.guild.me if ctx.guild else None
+    channel = ctx.voice_client.channel if ctx.voice_client else None
+    if not member or not channel:
+        await ctx.send("O bot nao esta conectado a um canal de voz deste servidor.")
+        return
+    permissions = channel.permissions_for(member)
+    state = member.voice
+    voice = ctx.voice_client
+    details = (
+        f"Canal: {channel.name} | "
+        f"Conectado: {voice.is_connected()} | Tocando: {voice.is_playing()} | "
+        f"Pode conectar: {permissions.connect} | Pode falar: {permissions.speak} | "
+        f"Silenciado pelo servidor: {bool(state.mute) if state else 'desconhecido'} | "
+        f"Suprimido (palco): {bool(state.suppress) if state else 'desconhecido'}"
+    )
+    logger.info("Diagnostico de voz: %s", details)
+    await ctx.send(details)
+
 @bot.command(name="ajuda")
 async def ajuda(ctx):
     await ctx.send("Comandos: .play <nome ou link de faixa Deezer> (previa de ate 30s), .stop, .skip, .ajuda")
