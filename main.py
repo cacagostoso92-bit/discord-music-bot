@@ -90,12 +90,13 @@ async def play(ctx, *, url: str):
         if voice.is_playing() or voice.is_paused():
             voice.stop()
 
-        source = discord.FFmpegPCMAudio(
+        source = discord.FFmpegOpusAudio(
             preview_url,
             before_options="-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5",
             options="-vn",
         )
-        voice.play(source, after=lambda error: logger.error("Erro na previa: %s", error) if error else None)
+        logger.info("Iniciando preview: voice_connected=%s, source_opus=%s", voice.is_connected(), source.is_opus())
+        voice.play(source, after=lambda error: logger.error("Erro na previa: %s", error) if error else logger.info("Previa processada ate o fim"))
         await ctx.send(f"🎵 {artist} - {title} (previa de ate 30 segundos do Deezer)")
     except (ValueError, HTTPError, URLError) as exc:
         logger.warning("Falha na busca do Deezer: %s", exc)
@@ -143,13 +144,16 @@ async def teste(ctx):
             await voice.move_to(channel)
         if voice.is_playing() or voice.is_paused():
             voice.stop()
-        source = discord.FFmpegPCMAudio(
-            "sine=frequency=440:duration=3",
+        source = discord.FFmpegOpusAudio(
+            "sine=frequency=440:duration=5",
             before_options="-f lavfi",
             options="-vn -af volume=3",
+            codec="libopus",
+            bitrate=96,
         )
-        voice.play(source, after=lambda error: logger.error("Falha no teste de audio: %s", error) if error else logger.info("Teste de audio finalizado"))
-        await ctx.send("🔊 Teste de audio: tom de 3 segundos. Se nao ouvir, confira o volume do bot e as permissoes de voz no Discord.")
+        logger.info("Iniciando teste Opus: voice_connected=%s source_opus=%s", voice.is_connected(), source.is_opus())
+        voice.play(source, after=lambda error: logger.error("Falha no teste de audio: %s", error) if error else logger.info("Teste de audio Opus finalizado"))
+        await ctx.send("🔊 Teste de audio: tom de 5 segundos. Se nao ouvir, confira o volume do bot e as permissoes de voz no Discord.")
     except Exception as exc:
         logger.exception("Falha no teste de voz")
         await ctx.send(f"Falha no teste de voz: {type(exc).__name__}. Confira os logs do Render.")
