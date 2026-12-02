@@ -1,20 +1,22 @@
-# Discord Music Bot
+# Bot de música para Discord — Deezer
 
-Bot de musica do Discord em Python, adaptado para o Render.
+Hospedado no Render por Docker. Reproduz **prévias de até 30 segundos**, disponibilizadas pela API do Deezer, e não faixas completas.
 
 ## Comandos
-- `.play <url>` — toca o audio de um video do YouTube no canal de voz.
-- `.skip` — interrompe a musica atual (sem fila).
-- `.stop` — para e desconecta o bot.
-- `.ajuda` — mostra os comandos.
+- `.play nome da música` — procura no Deezer e toca a prévia
+- `.play https://www.deezer.com/br/track/ID` — toca a prévia de uma faixa
+- `.stop` — interrompe a reprodução e desconecta
+- `.skip` — interrompe a prévia atual
+- `.ajuda` — exibe a ajuda
 
-## Hospedagem no Render
-1. Crie um Web Service usando este repositorio, runtime **Docker** e plano **Free**.
-2. Em **Environment**, adicione a variavel secreta `TOKEN` com o token do bot criado no Discord Developer Portal. **Nunca coloque o token no codigo ou no GitHub.**
-3. No Discord Developer Portal, abra **Bot** e habilite **Message Content Intent**.
-4. Convide o bot ao seu servidor com permissoes View Channel, Send Messages, Connect e Speak.
-5. O endpoint `/` retorna o status do servico e se o bot conectou ao Discord.
+## Configuração
+- No Render, crie um Web Service com runtime Docker usando este repositório
+- Na opção Environment, cadastre a variável secreta `TOKEN` com o token de bot do Discord
+- No Discord Developer Portal, ative **Message Content Intent**
+- Permissões do bot: Ver Canal, Enviar Mensagens, Conectar e Falar
 
-**Importante:** o Render Free pode suspender um Web Service ocioso, desconectando o bot; para funcionar 24/7, use hospedagem sempre ativa.
-
-Se `TOKEN` estiver ausente, o servico web inicia, mas o bot nao se conecta ao Discord. O bot nao armazena nem baixa arquivos de audio; usa streams temporarios.
+## Limitações
+- Prévia dura aproximadamente 30 segundos, sujeita à disponibilidade e às condições do Deezer
+- A API pode recusar requisições; o serviço depende de rede e disponibilidade
+- O plano gratuito Render pode suspender o serviço por inatividade
+- Não inclui reprodução de música completa, extração de stream protegido nem fila
