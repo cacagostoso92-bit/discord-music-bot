@@ -147,7 +147,7 @@ async def teste(ctx):
         source = discord.FFmpegOpusAudio(
             "sine=frequency=440:duration=5",
             before_options="-f lavfi",
-            options="-vn -af volume=3",
+            options="-vn",
             codec="libopus",
             bitrate=96,
         )
