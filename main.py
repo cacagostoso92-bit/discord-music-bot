@@ -24,11 +24,15 @@ YDL_OPTIONS = {
     "noplaylist": True,
     "quiet": True,
     "no_warnings": True,
-    "default_search": "auto",
+    "default_search": "ytsearch1",
+    "extract_flat": False,
 }
 
 
 def get_audio_url(query):
+    # A plain name should retrieve only one search result, never a full playlist.
+    if not query.startswith(("https://", "http://", "ytsearch:")):
+        query = "ytsearch1:" + query
     with yt_dlp.YoutubeDL(YDL_OPTIONS) as ydl:
         info = ydl.extract_info(query, download=False)
         if "entries" in info:
@@ -78,7 +82,16 @@ async def play(ctx, *, url: str):
         await ctx.send(f"Tocando agora: {title}")
     except Exception as exc:
         logger.exception("Falha ao reproduzir audio")
-        await ctx.send(f"Nao foi possivel reproduzir: {type(exc).__name__}. Confira os logs do Render.")
+        message = str(exc).lower()
+        if "sign in to confirm" in message or "not a bot" in message:
+            await ctx.send(
+                "O YouTube exigiu verificacao anti-bot para o IP do Render. "
+                "Nao e erro do Discord. Tente novamente mais tarde ou use outra fonte de audio autorizada."
+            )
+        elif isinstance(exc, yt_dlp.utils.DownloadError):
+            await ctx.send("A fonte de audio recusou o acesso ou nao esta disponivel. Tente outro link.")
+        else:
+            await ctx.send(f"Nao foi possivel reproduzir: {type(exc).__name__}. Confira os logs do Render.")
 
 
 @bot.command()
